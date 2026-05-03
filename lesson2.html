@@ -1,1 +1,115 @@
-lesson2.html
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>YCT4 Lesson 2 Game</title>
+
+<style>
+body { font-family: Arial; text-align: center; background: #f5f7ff; }
+.card { margin: 20px; padding: 20px; background: white; border-radius: 15px; display: inline-block; font-size: 28px; }
+button { margin: 8px; padding: 10px 18px; font-size: 16px; border-radius: 10px; }
+.hidden { display: none; }
+</style>
+</head>
+
+<body>
+
+<h1>👾 Lesson 2 Game</h1>
+
+<div id="learn">
+    <h2>📚 看一看</h2>
+    <div class="card" id="word">时间</div>
+    <br>
+    <button onclick="nextWord()">➡️ 下一个</button>
+    <button onclick="startGame()">🎮 开始</button>
+</div>
+
+<div id="game" class="hidden">
+    <h2>🎮 选词</h2>
+    <p id="question">你学汉语多长___？</p>
+    <div id="answers"></div>
+    <p id="result"></p>
+    <p>⭐ 分数: <span id="score">0</span></p>
+</div>
+
+<script>
+
+const words = ["时间","半","难","小时","题","懂","读","分钟","学习","问"];
+
+const questions = [
+    { q: "你学汉语多长___？", correct: "时间" },
+    { q: "一个___小时。", correct: "半" },
+    { q: "这个问题很___。", correct: "难" },
+    { q: "一个___是60分钟。", correct: "小时" },
+    { q: "这个___很简单。", correct: "题" },
+    { q: "你___了吗？", correct: "懂" },
+    { q: "请___这句话。", correct: "读" },
+    { q: "十___以后开始。", correct: "分钟" },
+    { q: "我在___汉语。", correct: "学习" },
+    { q: "我想___你一个问题。", correct: "问" }
+];
+
+let index = 0;
+let qIndex = 0;
+let score = 0;
+
+function nextWord() {
+    index++;
+    if (index >= words.length) index = 0;
+    document.getElementById("word").innerText = words[index];
+}
+
+function startGame() {
+    document.getElementById("learn").classList.add("hidden");
+    document.getElementById("game").classList.remove("hidden");
+    loadQuestion();
+}
+
+function loadQuestion() {
+
+    if (qIndex >= questions.length) {
+        alert("🎉 完成了！分数: " + score);
+        return;
+    }
+
+    document.getElementById("question").innerText = questions[qIndex].q;
+
+    let answersDiv = document.getElementById("answers");
+    answersDiv.innerHTML = "";
+
+    let options = shuffle([...words]).slice(0, 3);
+
+    if (!options.includes(questions[qIndex].correct)) {
+        options[0] = questions[qIndex].correct;
+    }
+
+    options = shuffle(options);
+
+    options.forEach(opt => {
+        let btn = document.createElement("button");
+        btn.innerText = opt;
+        btn.onclick = () => checkAnswer(opt);
+        answersDiv.appendChild(btn);
+    });
+}
+
+function checkAnswer(answer) {
+    if (answer === questions[qIndex].correct) {
+        document.getElementById("result").innerText = "✅ 对！";
+        score++;
+        document.getElementById("score").innerText = score;
+        qIndex++;
+        setTimeout(loadQuestion, 700);
+    } else {
+        document.getElementById("result").innerText = "❌ 再试一次";
+    }
+}
+
+function shuffle(array) {
+    return array.sort(() => Math.random() - 0.5);
+}
+
+</script>
+
+</body>
+</html>
